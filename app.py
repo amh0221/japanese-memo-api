@@ -1,0 +1,45 @@
+import json   # 파이썬 리스트, 딕셔너리를 JSON 글자로 바꿀 때 사용
+from http.server import BaseHTTPRequestHandler, HTTPServer  # 요청 처리 중, 서버 본체
+
+item = [  # 학습 항목 여러 개를 담는 리스트
+    {
+        "id": 1,   # 항목번호, 하나씩 구분하는데 사용
+        "type": "단어",   # 종류: 문법 / 문장 / 한자 / 단어  
+        "japanese": "食べる",   # 한자 단어 그대로
+        "reading": "たべる",   # 요미가나
+        "meaning": "먹다",   # 한국어로 뜻
+        "memo": "2그룹 동사",   # 메모
+        "status": "완료"   # 상태(진행 중 / 완료)
+        
+    },
+    {
+        "id": 2,
+        "type": "문법",
+        "japanese": "～ことにする",   
+        "reading": "～ことにする",  
+        "meaning": "~하기로 정하다",   
+        "memo": "내가 마음먹고 '~하기로 정하다'라는 의지·결정",   
+        "status": "진행 중"   
+    },
+        {
+        "id": 3,
+        "type": "한자",
+        "japanese": "結婚式",   
+        "reading": "けっこんしき",  
+        "meaning": "결혼식",   
+        "memo": "명사",   
+        "status": "진행 중"   
+    }      
+]
+
+class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 처리 클래스를 만듦
+    def do_GET(self):  # GET 요청이 오면 자동으로 실행되는 함수
+        self.send_response(200)  # 상태 코드: 200 성공
+        self.send_header("Content-Type", "text/plain; charset=utf-8")  # 헤더: 본문은 일반 글자
+        self.end_headers()  # 헤더는 여기까지
+        self.wfile.write("서버가 동작 중입니다".encode("utf-8"))  # 본문: 글자를 바이트로 바꿔 보냄
+        
+        
+server = HTTPServer(("localhost", 8001), Handler)  # 8001번 포트에서 Handler로 요청을 처리하는 서버
+print("서버 시작: http://localhost:8001")  # 켜졌다는 안내 출력
+server.serve_forever()  # 요청을 계속 기다림 (Ctrl + C로 끌 때까지)        
