@@ -1,7 +1,7 @@
 import json   # 파이썬 리스트, 딕셔너리를 JSON 글자로 바꿀 때 사용
-from http.server import BaseHTTPRequestHandler, HTTPServer  # 요청 처리 중, 서버 본체
+from http.server import BaseHTTPRequestHandler, HTTPServer  # 요청 처리 틀, 서버 본체
 
-item = [  # 학습 항목 여러 개를 담는 리스트
+items = [  # 학습 항목 여러 개를 담는 리스트
     {
         "id": 1,   # 항목번호, 하나씩 구분하는데 사용
         "type": "단어",   # 종류: 문법 / 문장 / 한자 / 단어  
@@ -34,10 +34,15 @@ item = [  # 학습 항목 여러 개를 담는 리스트
 
 class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 처리 클래스를 만듦
     def do_GET(self):  # GET 요청이 오면 자동으로 실행되는 함수
-        self.send_response(200)  # 상태 코드: 200 성공
-        self.send_header("Content-Type", "text/plain; charset=utf-8")  # 헤더: 본문은 일반 글자
-        self.end_headers()  # 헤더는 여기까지
-        self.wfile.write("서버가 동작 중입니다".encode("utf-8"))  # 본문: 글자를 바이트로 바꿔 보냄
+        if self.path == "/items":   # 요청 주소가 /items 이면
+            body = json.dumps(items, ensure_ascii=False).encode("utf-8")  # 리스트-> 글자-> 바이트
+            self.send_response(200)  # 상태 코드: 200 성공
+            self.send_header("Content-Type", "application/json; charset=utf-8")  # 헤더: 본문은 JSON형태
+            self.end_headers()  # 헤더는 여기까지
+            self.wfile.write(body)  # 본문: JSON을 보냄
+        else:   # 그밖의 주소이면    
+            self.send_response(404)  # 상태 코드: 404 없음
+            self.end_headers()   # 해더 끝 
         
         
 server = HTTPServer(("localhost", 8001), Handler)  # 8001번 포트에서 Handler로 요청을 처리하는 서버
