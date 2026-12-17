@@ -9,3 +9,5 @@
 # Python이 자동으로 만드는 캐시 폴더
 __pycache__/
 
+# VS Code 설정 폴더
+.vscode/
