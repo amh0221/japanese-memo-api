@@ -42,10 +42,32 @@ class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 
             self.wfile.write(body)  # 본문: JSON을 보냄
             
         elif self.path.startswith("/items/"):  # 주소가 /items/ 로 시작하면 (예: /items/2)
-            id_text = self.path.split("/")[2]  # "/items/2" → ["", "items", "2"] → "2"
-            print("요청한 번호:", id_text)  # 꺼낸 번호를 터미널에 출력해서 확인
-            self.send_response(200)  # 임시로 200 (다음 조각에서 제대로 바꿈)
-            self.end_headers()  # 헤더 끝    
+            id_text = self.path.split("/")[2]  # "/items/2" → "2" (아직 글자)
+
+            if not id_text.isdigit():  # 숫자로만 되어 있지 않으면 (예: abc)
+                body = json.dumps({"error": "id는 숫자여야 합니다"}, ensure_ascii=False).encode("utf-8")  # 오류 이유를 JSON으로
+                self.send_response(400)  # 400 잘못된 요청
+                self.send_header("Content-Type", "application/json; charset=utf-8")  # 본문은 JSON
+                self.end_headers()  # 헤더 끝
+                self.wfile.write(body)  # 오류 이유 보내기
+                return  # 여기서 함수 끝 (아래로 내려가지 않게)
+
+            item_id = int(id_text)  # 글자 "2" → 숫자 2
+
+            for item in items:  # 항목을 하나씩 꺼내서
+                if item["id"] == item_id:  # 찾는 번호와 같으면
+                    body = json.dumps(item, ensure_ascii=False).encode("utf-8")  # 그 항목 하나를 JSON으로
+                    self.send_response(200)  # 200 성공
+                    self.send_header("Content-Type", "application/json; charset=utf-8")  # 본문은 JSON
+                    self.end_headers()  # 헤더 끝
+                    self.wfile.write(body)  # 항목 보내기
+                    return  # 찾았으니 끝
+
+            body = json.dumps({"error": "학습 항목을 찾을 수 없습니다"}, ensure_ascii=False).encode("utf-8")  # 끝까지 못 찾았을 때
+            self.send_response(404)  # 404 없음
+            self.send_header("Content-Type", "application/json; charset=utf-8")  # 본문은 JSON
+            self.end_headers()  # 헤더 끝
+            self.wfile.write(body)  # 오류 이유 보내기
             
         else:   # 그밖의 주소이면    
             self.send_response(404)  # 상태 코드: 404 없음
