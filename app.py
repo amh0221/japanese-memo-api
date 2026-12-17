@@ -40,10 +40,16 @@ class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 
             self.send_header("Content-Type", "application/json; charset=utf-8")  # 헤더: 본문은 JSON형태
             self.end_headers()  # 헤더는 여기까지
             self.wfile.write(body)  # 본문: JSON을 보냄
+            
+        elif self.path.startswith("/items/"):  # 주소가 /items/ 로 시작하면 (예: /items/2)
+            id_text = self.path.split("/")[2]  # "/items/2" → ["", "items", "2"] → "2"
+            print("요청한 번호:", id_text)  # 꺼낸 번호를 터미널에 출력해서 확인
+            self.send_response(200)  # 임시로 200 (다음 조각에서 제대로 바꿈)
+            self.end_headers()  # 헤더 끝    
+            
         else:   # 그밖의 주소이면    
             self.send_response(404)  # 상태 코드: 404 없음
             self.end_headers()   # 해더 끝 
-        
         
 server = HTTPServer(("localhost", 8001), Handler)  # 8001번 포트에서 Handler로 요청을 처리하는 서버
 print("서버 시작: http://localhost:8001")  # 켜졌다는 안내 출력
