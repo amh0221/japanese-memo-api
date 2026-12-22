@@ -43,7 +43,7 @@ class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 
         if self.path == "/items":  # 요청 주소가 /items 이면
             self.send_json(200, items)  # 전체 목록을 200으로 보냄
 
-        elif self.path.startswith("/items/"):  # 주소가 /items/ 로 시작하면 (예: /items/2)
+        elif self.path.startswith("/items/"):  # 주소가 /items/ 로 시작하면 
             id_text = self.path.split("/")[2]  # "/items/2" → "2" (아직 글자)
 
             if not id_text.isdigit():  # 숫자로만 되어 있지 않으면 (예: abc)
@@ -69,7 +69,25 @@ class Handler(BaseHTTPRequestHandler):  # 요청 처리 틀을 물려받아 내 
 
         length = int(self.headers.get("Content-Length", 0))  # 본문 길이(바이트 수), 없으면 0
         raw = self.rfile.read(length)  # 본문을 그 길이만큼 읽음 (바이트)
-        data = json.loads(raw)  # JSON 바이트 → 파이썬 딕셔너리
+
+        # ▼ 레슨 8-①: 깨진 JSON이면 400
+        try:  # 아래 줄을 실행해 보고
+            data = json.loads(raw)  # JSON 바이트 → 파이썬 딕셔너리
+        except json.JSONDecodeError:  # JSON 형식이 깨져서 에러가 나면
+            self.send_json(400, {"error": "JSON 형식이 올바르지 않습니다"})  # 400과 이유
+            return  # 끝
+
+        # ▼ 레슨 8-②: 필수 칸, 상태 값 확인
+        required = ["type", "japanese", "meaning", "status"]  # 꼭 있어야 하는 칸 목록 (*필수)
+        for key in required:  # 필수 칸을 하나씩 확인
+            if not data.get(key):  # 칸이 없거나 빈 값이면
+                self.send_json(400, {"error": f"{key}는 꼭 입력해야 합니다"})  # 어떤 칸이 빠졌는지 알려 줌
+                return  # 끝
+
+        if data["status"] not in ["진행 중", "완료"]:  # 정해진 상태 값이 아니면
+            self.send_json(400, {"error": "status는 '진행 중' 또는 '완료'만 가능합니다"})  # 400
+            return  # 끝
+        # ▲ 여기까지 새로 추가
 
         new_id = 1  # 항목이 하나도 없으면 1번부터
         if items:  # 항목이 하나라도 있으면
